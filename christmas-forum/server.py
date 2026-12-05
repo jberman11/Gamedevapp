@@ -32,6 +32,8 @@ from urllib.parse import parse_qs, urlparse
 
 HERE = Path(__file__).resolve().parent
 SANTA_NAMES = ["moma", "dute", "phat", "g", "Val", "JUDY!!", "Emma"]
+# Couples who can't draw each other (both directions). moma can be drawn by anyone.
+NO_DRAW_PAIRS = [("dute", "Emma"), ("phat", "JUDY!!"), ("g", "Val")]
 SECTIONS = ("food", "activities")
 MAX_BODY = 64 * 1024
 
@@ -271,12 +273,19 @@ def act_santa_draw(b):
     if santa["assignments"]:
         raise ApiError("The names have already been drawn!")
     names = list(santa["names"])
-    # random derangement: nobody draws themselves
-    while True:
+    blocked = {frozenset(p) for p in NO_DRAW_PAIRS}
+
+    def allowed(giver, receiver):
+        return giver != receiver and frozenset((giver, receiver)) not in blocked
+
+    # shuffle until nobody draws themselves or their partner
+    for _ in range(100000):
         shuffled = names[:]
         random.shuffle(shuffled)
-        if all(a != b for a, b in zip(names, shuffled)):
+        if all(allowed(a, b) for a, b in zip(names, shuffled)):
             break
+    else:
+        raise ApiError("Couldn't find a fair draw with these rules", 500)
     santa["assignments"] = dict(zip(names, shuffled))
     santa["drawn_at"] = now()
     return {}

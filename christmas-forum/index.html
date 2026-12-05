@@ -144,11 +144,9 @@
     <h3 id="modalTitle">Make your profile</h3>
     <p class="sub" style="margin:0">No email or password, it's just us.</p>
     <label for="pName">Your name</label>
-    <input type="text" id="pName" maxlength="30" placeholder="e.g. Aunt Judy" autocomplete="off">
+    <input type="text" id="pName" maxlength="30" placeholder="e.g. Beingbig Angood" autocomplete="off">
     <label>Pick a face</label>
     <div class="emoji-pick" id="emojiPick"></div>
-    <label for="pBio">A little about you <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
-    <textarea id="pBio" maxlength="300" placeholder="Favorite Christmas movie? Cookie of choice?"></textarea>
     <div class="row end" style="margin-top:16px">
       <button class="btn ghost" id="pCancel" onclick="closeProfile()">Cancel</button>
       <button class="btn red" onclick="saveProfile()">Save</button>
@@ -163,7 +161,7 @@
 const EMOJIS = ["🎄","🎅","🤶","⛄","🦌","🎁","🍪","🥧","☃️","🧦","🔔","⭐","🕯️","🍷","🐧","🧸"];
 const SECTIONS = {
   food: { title: "Food 🍪", sub: "What do you want to eat, or what are you going to make?",
-          kinds: [["want","I want"],["make","I'll make"]], placeholder: "Grandma's stuffing, please!", empty: "No food posts yet. Start the menu!" },
+          kinds: [["want","I want"],["make","I'll make"]], placeholder: "yum time", empty: "No food posts yet. Start the menu!" },
   activities: { title: "Activities ⛸️", sub: "What do you want to do together while we're all here?",
           kinds: [["want","I want to"]], placeholder: "Go see the lights downtown 🎆", empty: "No ideas yet. What should we do?" },
 };
@@ -215,13 +213,12 @@ function requireMe() { if (!me) { openProfile(); toast("Make a quick profile fir
 function openProfile() {
   $("#modalTitle").textContent = me ? "Edit your profile" : "Make your profile";
   $("#pName").value = me?.name || "";
-  $("#pBio").value = me?.bio || "";
   pickedEmoji = me?.emoji || "🎄";
   $("#pCancel").style.display = me ? "" : "none";
   renderEmojiPick();
   const others = Object.values(state?.profiles || {}).filter(p => !me || p.id !== me.id);
   $("#switchHint").innerHTML = others.length
-    ? "On a new phone? Tap your name to log back in: " + others.map(p => `<button class="link" onclick="switchTo('${p.id}')">${esc(p.emoji)} ${esc(p.name)}</button>`).join("")
+    ? "Tap your name to log back in: " + others.map(p => `<button class="link" onclick="switchTo('${p.id}')">${esc(p.emoji)} ${esc(p.name)}</button>`).join("")
     : "";
   $("#modalBg").classList.add("show");
 }
@@ -239,7 +236,7 @@ async function saveProfile() {
   const name = $("#pName").value.trim();
   if (!name) return toast("Type your name");
   try {
-    const r = await api("/api/profile", { id: me?.id, name, emoji: pickedEmoji, bio: $("#pBio").value });
+    const r = await api("/api/profile", { id: me?.id, name, emoji: pickedEmoji });
     localStorage.setItem("xmas_profile_id", r.profile.id);
     syncMe(); closeProfile(); render(); toast("Saved! 🎄");
   } catch (e) { toast(e.message); }
@@ -285,7 +282,7 @@ function renderHome() {
     </div>
     <h2>Who's here</h2>
     ${people.length ? `<div class="people">${people.map(p => `
-      <div class="person" title="${esc(p.bio)}" onclick="${p.bio ? `toast(${esc(JSON.stringify(p.name + ": " + p.bio))})` : ""}">
+      <div class="person">
         <div class="avatar">${esc(p.emoji)}</div><span>${esc(p.name)}</span></div>`).join("")}</div>`
       : `<p class="sub">Nobody yet, be the first!</p>`}
     <div class="card" onclick="setTab('santa')" style="cursor:pointer">
@@ -300,7 +297,7 @@ function renderHome() {
           <span class="when"> · ${p.section === "food" ? "🍪 Food" : "⛸️ Activities"} · ${ago(p.created)}</span></div></div>
         <div class="post-text" style="margin:0">${esc(p.text.length > 140 ? p.text.slice(0,140) + "…" : p.text)}</div>
         ${p.comments.length ? `<div class="when" style="margin-top:4px">💬 ${p.comments.length}</div>` : ""}
-      </div>`).join("") : `<div class="empty"><span class="big">❄️</span>Quiet so far. Go post something!</div>`}
+      </div>`).join("") : `<div class="empty"><span class="big">❄️</span>On the night before christmas, all through the house, nothing was sturring; not even a mouse</div>`}
   `;
 }
 
@@ -400,7 +397,7 @@ function renderSanta() {
     top = `<div class="card">
       <div class="row"><strong>${claimed}/${entries.length} have joined</strong></div>
       <div class="progress"><div style="width:${claimed/entries.length*100}%"></div></div>
-      <p class="sub" style="margin:6px 0 10px">When everyone's in, anyone can press the button to draw names. Each person only sees who <em>they</em> got.</p>
+      <p class="sub" style="margin:6px 0 10px">When everyone's in, anyone can press the button to draw names. Each person only sees who <em>they</em> got. SO's cannot draw eachother.</p>
       <button class="btn red" ${claimed === entries.length ? "" : "disabled"} onclick="draw()">🎲 Draw names</button>
       ${claimed < entries.length ? `<span class="when" style="margin-left:8px">waiting on ${entries.filter(([,e])=>!e.claimed_by).map(([n])=>esc(n)).join(", ")}</span>` : ""}
     </div>`;
@@ -423,7 +420,7 @@ function renderSanta() {
         </div>
         ${mine ? `
           <label for="wish-${key}">What would you like? 🎁</label>
-          <textarea id="wish-${key}" maxlength="600" placeholder="Sizes, favorite colors, things you're into, a price range…">${esc(e.wish)}</textarea>
+          <textarea id="wish-${key}" maxlength="600" placeholder="Try to keep it under 50">${esc(e.wish)}</textarea>
           <div class="row end" style="margin-top:8px"><button class="btn" onclick="saveWish(${esc(JSON.stringify(n))}, 'wish-${key}')">Save wish</button></div>`
         : e.claimed_by ? `<div class="wish ${e.wish?"":"none"}">${e.wish ? esc(e.wish) : "No wish written yet"}</div>` : ""}
       </div>`; }).join("")}
