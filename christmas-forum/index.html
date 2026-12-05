@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a1420">
+<title>Family Christmas 🎄</title>
+<style>
+  :root {
+    --red: #b3202f; --red-dark: #7a1420; --green: #1f6b45; --green-dark: #134a2f;
+    --gold: #e0b44c; --cream: #fbf6ee; --card: #ffffff; --ink: #2a2321; --muted: #7d726c;
+    --line: #eadfd2; --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--cream); color: var(--ink); font-size: 16px; line-height: 1.45;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  header {
+    background: linear-gradient(135deg, var(--red-dark), var(--red));
+    color: #fff; padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+    position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,.15);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; max-width: 680px; margin: 0 auto; gap: 10px; }
+  header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: .2px; }
+  .me-chip { background: rgba(255,255,255,.18); border: 0; color: #fff; padding: 6px 12px; border-radius: 999px; font-size: .9rem; cursor: pointer; white-space: nowrap; max-width: 50%; overflow: hidden; text-overflow: ellipsis; }
+  main { max-width: 680px; margin: 0 auto; padding: 16px; }
+  h2 { font-size: 1.35rem; margin: 4px 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 14px; font-size: .95rem; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(60,30,20,.08); border: 1px solid var(--line); }
+  textarea, input[type=text] {
+    width: 100%; font: inherit; font-size: 16px; /* 16px stops iOS zoom */
+    padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fffdfa; color: var(--ink);
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  textarea:focus, input:focus { outline: 2px solid var(--gold); border-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  .btn { background: var(--green); color: #fff; border: 0; padding: 10px 16px; border-radius: 12px; font-weight: 600; min-height: 44px; }
+  .btn:active { transform: scale(.98); }
+  .btn.red { background: var(--red); }
+  .btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .btn.small { padding: 6px 12px; min-height: 36px; font-size: .9rem; }
+  .btn:disabled { opacity: .5; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row.end { justify-content: flex-end; }
+  .spacer { flex: 1; }
+  .seg { display: inline-flex; background: #f1e8dc; border-radius: 12px; padding: 3px; }
+  .seg button { border: 0; background: transparent; padding: 7px 12px; border-radius: 9px; color: var(--muted); font-weight: 600; font-size: .9rem; }
+  .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+  .post-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: #f4ece2; display: grid; place-items: center; font-size: 1.3rem; flex-shrink: 0; }
+  .avatar.sm { width: 28px; height: 28px; font-size: 1rem; }
+  .who { font-weight: 700; }
+  .when { color: var(--muted); font-size: .8rem; }
+  .tag { font-size: .75rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+  .tag.want { background: #fde8ea; color: var(--red-dark); }
+  .tag.make { background: #e2f2e9; color: var(--green-dark); }
+  .post-text { white-space: pre-wrap; word-wrap: break-word; margin: 4px 0 8px; font-size: 1.02rem; }
+  .actions { display: flex; gap: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .link { background: none; border: 0; color: var(--muted); padding: 6px 8px; border-radius: 8px; font-size: .9rem; }
+  .link.on { color: var(--red); font-weight: 700; }
+  .comments { margin-top: 8px; display: grid; gap: 8px; }
+  .comment { display: flex; gap: 8px; align-items: flex-start; }
+  .bubble { background: #f6efe6; border-radius: 14px; padding: 7px 11px; flex: 1; min-width: 0; }
+  .bubble .who { font-size: .85rem; }
+  .bubble p { margin: 1px 0 0; white-space: pre-wrap; word-wrap: break-word; }
+  .comment-form { display: flex; gap: 8px; margin-top: 8px; }
+  .comment-form input { flex: 1; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+  .empty .big { font-size: 2.4rem; display: block; margin-bottom: 6px; }
+
+  nav.tabs {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 10;
+    box-shadow: 0 -2px 10px rgba(0,0,0,.05);
+  }
+  nav.tabs button { flex: 1; max-width: 140px; background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; color: var(--muted); font-size: .75rem; font-weight: 600; border-radius: 12px; }
+  nav.tabs button .ico { font-size: 1.45rem; line-height: 1.1; }
+  nav.tabs button.on { color: var(--red); background: #fdf0f1; }
+
+  /* Secret Santa */
+  .santa-grid { display: grid; gap: 10px; }
+  .santa-name { display: flex; align-items: center; gap: 12px; }
+  .santa-name .nm { font-size: 1.15rem; font-weight: 800; }
+  .santa-name .status { color: var(--muted); font-size: .85rem; }
+  .santa-card.mine { border: 2px solid var(--gold); background: #fffaf0; }
+  .wish { white-space: pre-wrap; margin: 10px 0 0; padding: 10px 12px; background: #f6efe6; border-radius: 12px; font-size: .95rem; }
+  .wish.none { color: var(--muted); font-style: italic; }
+  .reveal { text-align: center; background: linear-gradient(135deg, var(--green-dark), var(--green)); color: #fff; border: 0; }
+  .reveal .target { font-size: 2rem; font-weight: 800; margin: 6px 0; }
+  .reveal .wish { background: rgba(255,255,255,.14); color: #fff; text-align: left; }
+  .reveal .hidden { filter: blur(10px); user-select: none; }
+  .progress { height: 8px; background: #f1e8dc; border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+  .progress > div { height: 100%; background: var(--gold); }
+
+  /* Profile modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(30,10,10,.55); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
+  .modal-bg.show { display: flex; }
+  .modal { background: var(--cream); width: 100%; max-width: 520px; border-radius: 22px 22px 0 0; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); max-height: 92vh; overflow-y: auto; }
+  @media (min-width: 600px) { .modal-bg { align-items: center; } .modal { border-radius: 22px; } }
+  .modal h3 { margin: 0 0 4px; font-size: 1.3rem; }
+  label { display: block; font-weight: 600; font-size: .9rem; margin: 14px 0 6px; }
+  .emoji-pick { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .emoji-pick button { font-size: 1.5rem; background: #fff; border: 2px solid transparent; border-radius: 12px; aspect-ratio: 1; padding: 0; }
+  .emoji-pick button.on { border-color: var(--red); background: #fdf0f1; }
+  .people { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; -webkit-overflow-scrolling: touch; }
+  .person { flex-shrink: 0; text-align: center; width: 64px; font-size: .75rem; color: var(--muted); }
+  .person .avatar { margin: 0 auto 3px; width: 46px; height: 46px; font-size: 1.6rem; background: #fff; border: 1px solid var(--line); }
+  .person span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; opacity: 0; transition: .25s; z-index: 60; pointer-events: none; max-width: 90%; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .snow i { position: absolute; top: -10px; color: #e6dccf; animation: fall linear infinite; font-style: normal; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+  header, main, nav { position: relative; }
+  header { position: sticky; }
+  nav.tabs { position: fixed; }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+
+<header>
+  <div class="bar">
+    <h1>🎄 Family Christmas</h1>
+    <button class="me-chip" id="meChip" onclick="openProfile()">Make a profile</button>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="home"><span class="ico">🏠</span>Home</button>
+  <button data-tab="food"><span class="ico">🍪</span>Food</button>
+  <button data-tab="activities"><span class="ico">⛸️</span>Activities</button>
+  <button data-tab="santa"><span class="ico">🎁</span>Secret Santa</button>
+</nav>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this && me) closeProfile()">
+  <div class="modal">
+    <h3 id="modalTitle">Make your profile</h3>
+    <p class="sub" style="margin:0">No email or password, it's just us.</p>
+    <label for="pName">Your name</label>
+    <input type="text" id="pName" maxlength="30" placeholder="e.g. Aunt Judy" autocomplete="off">
+    <label>Pick a face</label>
+    <div class="emoji-pick" id="emojiPick"></div>
+    <label for="pBio">A little about you <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+    <textarea id="pBio" maxlength="300" placeholder="Favorite Christmas movie? Cookie of choice?"></textarea>
+    <div class="row end" style="margin-top:16px">
+      <button class="btn ghost" id="pCancel" onclick="closeProfile()">Cancel</button>
+      <button class="btn red" onclick="saveProfile()">Save</button>
+    </div>
+    <p class="sub" id="switchHint" style="margin-top:14px;font-size:.85rem"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const EMOJIS = ["🎄","🎅","🤶","⛄","🦌","🎁","🍪","🥧","☃️","🧦","🔔","⭐","🕯️","🍷","🐧","🧸"];
+const SECTIONS = {
+  food: { title: "Food 🍪", sub: "What do you want to eat, or what are you going to make?",
+          kinds: [["want","I want"],["make","I'll make"]], placeholder: "Grandma's stuffing, please!", empty: "No food posts yet. Start the menu!" },
+  activities: { title: "Activities ⛸️", sub: "What do you want to do together while we're all here?",
+          kinds: [["want","I want to"]], placeholder: "Go see the lights downtown 🎆", empty: "No ideas yet. What should we do?" },
+};
+let state = null;
+let me = null;
+let tab = location.hash.slice(1) || "home";
+let draftKind = { food: "want", activities: "want" };
+let openComments = new Set();
+let pickedEmoji = "🎄";
+let santaMine = null;
+let revealShown = false;
+
+const $ = (s) => document.querySelector(s);
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2400); }
+function ago(ts) {
+  const s = Date.now()/1000 - ts;
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s/60) + "m ago";
+  if (s < 86400) return Math.floor(s/3600) + "h ago";
+  const d = new Date(ts*1000);
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+function person(id) { return state.profiles[id] || { name: "Someone", emoji: "🎄" }; }
+
+async function api(path, body) {
+  const opts = body ? { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) } : {};
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({ error: "Server problem" }));
+  if (!res.ok) throw new Error(data.error || "Something went wrong");
+  if (data.state) { state = data.state; syncMe(); }
+  return data;
+}
+function syncMe() {
+  const id = localStorage.getItem("xmas_profile_id");
+  me = id && state.profiles[id] ? state.profiles[id] : null;
+  $("#meChip").textContent = me ? `${me.emoji} ${me.name}` : "Make a profile";
+}
+async function refresh() {
+  try { state = await api("/api/state"); syncMe(); if (tab === "santa") await loadSantaMine(); render(); }
+  catch (e) { console.warn(e); }
+}
+async function loadSantaMine() {
+  santaMine = me ? await api("/api/santa/mine?profile_id=" + encodeURIComponent(me.id)) : null;
+}
+function requireMe() { if (!me) { openProfile(); toast("Make a quick profile first 🎅"); return false; } return true; }
+
+/* ---------- profile ---------- */
+function openProfile() {
+  $("#modalTitle").textContent = me ? "Edit your profile" : "Make your profile";
+  $("#pName").value = me?.name || "";
+  $("#pBio").value = me?.bio || "";
+  pickedEmoji = me?.emoji || "🎄";
+  $("#pCancel").style.display = me ? "" : "none";
+  renderEmojiPick();
+  const others = Object.values(state?.profiles || {}).filter(p => !me || p.id !== me.id);
+  $("#switchHint").innerHTML = others.length
+    ? "On a new phone? Tap your name to log back in: " + others.map(p => `<button class="link" onclick="switchTo('${p.id}')">${esc(p.emoji)} ${esc(p.name)}</button>`).join("")
+    : "";
+  $("#modalBg").classList.add("show");
+}
+function closeProfile() { $("#modalBg").classList.remove("show"); }
+function renderEmojiPick() {
+  $("#emojiPick").innerHTML = EMOJIS.map(e => `<button type="button" class="${e===pickedEmoji?"on":""}" onclick="pickedEmoji='${e}';renderEmojiPick()">${e}</button>`).join("");
+}
+function switchTo(id) {
+  const p = state.profiles[id];
+  if (!confirm(`Use the profile "${p.name}" on this device?`)) return;
+  localStorage.setItem("xmas_profile_id", id);
+  syncMe(); closeProfile(); santaMine = null; refresh(); toast(`Welcome back, ${p.name}!`);
+}
+async function saveProfile() {
+  const name = $("#pName").value.trim();
+  if (!name) return toast("Type your name");
+  try {
+    const r = await api("/api/profile", { id: me?.id, name, emoji: pickedEmoji, bio: $("#pBio").value });
+    localStorage.setItem("xmas_profile_id", r.profile.id);
+    syncMe(); closeProfile(); render(); toast("Saved! 🎄");
+  } catch (e) { toast(e.message); }
+}
+
+/* ---------- render ---------- */
+function setTab(t) {
+  tab = t; history.replaceState(null, "", "#" + t);
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  window.scrollTo(0, 0);
+  if (t === "santa") loadSantaMine().then(render).catch(() => render()); else render();
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+function render() {
+  if (!state) return;
+  const m = $("#main");
+  // keep whatever someone is typing when the page refreshes
+  const saved = {};
+  m.querySelectorAll("textarea[id], input[id]").forEach(el => { saved[el.id] = el.value; });
+  const focusId = document.activeElement?.id;
+  if (tab === "home") m.innerHTML = renderHome();
+  else if (tab === "santa") m.innerHTML = renderSanta();
+  else m.innerHTML = renderSection(tab);
+  for (const [id, v] of Object.entries(saved)) { const el = document.getElementById(id); if (el && v) el.value = v; }
+  if (focusId) document.getElementById(focusId)?.focus();
+}
+
+function renderHome() {
+  const people = Object.values(state.profiles).sort((a,b) => a.created - b.created);
+  const recent = [];
+  for (const s of ["food","activities"]) for (const p of state[s]) recent.push({ ...p, section: s });
+  recent.sort((a,b) => b.created - a.created);
+  const claimed = Object.values(state.santa.names).filter(n => n.claimed_by).length;
+  const total = Object.keys(state.santa.names).length;
+  const days = Math.ceil((new Date(new Date().getFullYear(), 11, 25) - new Date()) / 86400000);
+  return `
+    <div class="card" style="text-align:center;background:linear-gradient(135deg,#fff,#fff6e6)">
+      <div style="font-size:2.6rem">🎅</div>
+      <h2 style="margin:0">${me ? `Hi ${esc(me.name)}!` : "Welcome!"}</h2>
+      <p class="sub" style="margin:4px 0 0">${days > 0 ? `${days} day${days===1?"":"s"} until Christmas` : days === 0 ? "Merry Christmas! 🎉" : "Hope it was a merry one!"}</p>
+      ${me ? "" : `<button class="btn red" style="margin-top:12px" onclick="openProfile()">Make your profile</button>`}
+    </div>
+    <h2>Who's here</h2>
+    ${people.length ? `<div class="people">${people.map(p => `
+      <div class="person" title="${esc(p.bio)}" onclick="${p.bio ? `toast(${esc(JSON.stringify(p.name + ": " + p.bio))})` : ""}">
+        <div class="avatar">${esc(p.emoji)}</div><span>${esc(p.name)}</span></div>`).join("")}</div>`
+      : `<p class="sub">Nobody yet, be the first!</p>`}
+    <div class="card" onclick="setTab('santa')" style="cursor:pointer">
+      <div class="row"><strong>🎁 Secret Santa</strong><span class="spacer"></span><span class="when">${state.santa.drawn ? "Names drawn!" : `${claimed}/${total} joined`}</span></div>
+      <div class="progress"><div style="width:${claimed/total*100}%"></div></div>
+    </div>
+    <h2>Latest</h2>
+    ${recent.length ? recent.slice(0, 6).map(p => `
+      <div class="card" onclick="setTab('${p.section}')" style="cursor:pointer">
+        <div class="post-head"><div class="avatar sm">${esc(person(p.author_id).emoji)}</div>
+          <div style="flex:1;min-width:0"><span class="who">${esc(person(p.author_id).name)}</span>
+          <span class="when"> · ${p.section === "food" ? "🍪 Food" : "⛸️ Activities"} · ${ago(p.created)}</span></div></div>
+        <div class="post-text" style="margin:0">${esc(p.text.length > 140 ? p.text.slice(0,140) + "…" : p.text)}</div>
+        ${p.comments.length ? `<div class="when" style="margin-top:4px">💬 ${p.comments.length}</div>` : ""}
+      </div>`).join("") : `<div class="empty"><span class="big">❄️</span>Quiet so far. Go post something!</div>`}
+  `;
+}
+
+function renderSection(s) {
+  const cfg = SECTIONS[s];
+  const filter = state._filter?.[s] || "all";
+  let posts = state[s];
+  if (filter !== "all") posts = posts.filter(p => p.kind === filter);
+  return `
+    <h2>${cfg.title}</h2><p class="sub">${cfg.sub}</p>
+    <div class="card">
+      ${cfg.kinds.length > 1 ? `<div class="seg" style="margin-bottom:10px">${cfg.kinds.map(([k,l]) =>
+        `<button class="${draftKind[s]===k?"on":""}" onclick="draftKind.${s}='${k}';render()">${l}</button>`).join("")}</div>` : ""}
+      <textarea id="new-${s}" maxlength="1000" placeholder="${esc(cfg.placeholder)}"></textarea>
+      <div class="row end" style="margin-top:8px"><button class="btn" onclick="newPost('${s}')">Post</button></div>
+    </div>
+    ${cfg.kinds.length > 1 && state[s].length ? `<div class="seg" style="margin-bottom:12px">
+      ${[["all","All"], ...cfg.kinds].map(([k,l]) => `<button class="${filter===k?"on":""}" onclick="setFilter('${s}','${k}')">${l === "I want" ? "Wanted" : l === "I'll make" ? "Being made" : l}</button>`).join("")}
+    </div>` : ""}
+    ${posts.length ? posts.map(p => renderPost(s, p)).join("") : `<div class="empty"><span class="big">${s==="food"?"🥧":"⛄"}</span>${cfg.empty}</div>`}
+  `;
+}
+function setFilter(s, k) { state._filter = { ...(state._filter||{}), [s]: k }; render(); }
+
+function renderPost(s, p) {
+  const a = person(p.author_id);
+  const likes = p.likes || [];
+  const liked = me && likes.includes(me.id);
+  const open = openComments.has(p.id) || p.comments.length <= 2;
+  const label = s === "food" ? (p.kind === "make" ? "I'll make" : "I want") : "Let's do it";
+  return `
+    <div class="card">
+      <div class="post-head">
+        <div class="avatar">${esc(a.emoji)}</div>
+        <div style="flex:1;min-width:0"><div class="who">${esc(a.name)}</div><div class="when">${ago(p.created)}</div></div>
+        <span class="tag ${p.kind}">${label}</span>
+      </div>
+      <div class="post-text">${esc(p.text)}</div>
+      <div class="actions">
+        <button class="link ${liked?"on":""}" onclick="like('${s}','${p.id}')">${s==="food"?"😋":"🙋"} ${s==="food" ? "Yum" : "I'm in"}${likes.length ? " · " + likes.length : ""}</button>
+        <button class="link" onclick="toggleComments('${p.id}')">💬 ${p.comments.length || "Comment"}</button>
+        <span class="spacer"></span>
+        ${me && me.id === p.author_id ? `<button class="link" onclick="delPost('${s}','${p.id}')">🗑️</button>` : ""}
+      </div>
+      ${likes.length ? `<div class="when" style="padding:0 8px">${likes.map(id => esc(person(id).emoji + " " + person(id).name)).join(", ")}</div>` : ""}
+      ${open ? `
+        <div class="comments">${p.comments.map(c => { const ca = person(c.author_id); return `
+          <div class="comment"><div class="avatar sm">${esc(ca.emoji)}</div>
+            <div class="bubble"><span class="who">${esc(ca.name)}</span> <span class="when">${ago(c.created)}</span>
+              ${me && me.id === c.author_id ? `<button class="link" style="float:right;padding:0 4px" onclick="delComment('${s}','${p.id}','${c.id}')">✕</button>` : ""}
+              <p>${esc(c.text)}</p></div></div>`; }).join("")}
+        </div>
+        <form class="comment-form" onsubmit="event.preventDefault();comment('${s}','${p.id}')">
+          <input type="text" id="c-${p.id}" maxlength="500" placeholder="Add a comment…" autocomplete="off">
+          <button class="btn small">Send</button>
+        </form>` : ""}
+    </div>`;
+}
+function toggleComments(id) { openComments.has(id) ? openComments.delete(id) : openComments.add(id); render(); setTimeout(() => document.getElementById("c-"+id)?.focus(), 0); }
+
+async function newPost(s) {
+  if (!requireMe()) return;
+  const el = document.getElementById("new-" + s);
+  const text = el.value.trim(); if (!text) return toast("Write something first");
+  try { await api("/api/post", { section: s, author_id: me.id, kind: draftKind[s], text }); el.value = ""; render(); toast("Posted! 🎉"); }
+  catch (e) { toast(e.message); }
+}
+async function comment(s, pid) {
+  if (!requireMe()) return;
+  const el = document.getElementById("c-" + pid);
+  const text = el.value.trim(); if (!text) return;
+  try { openComments.add(pid); await api("/api/comment", { section: s, post_id: pid, author_id: me.id, text }); el.value = ""; render(); }
+  catch (e) { toast(e.message); }
+}
+async function like(s, pid) { if (!requireMe()) return; try { await api("/api/like", { section: s, post_id: pid, author_id: me.id }); render(); } catch (e) { toast(e.message); } }
+async function delPost(s, pid) { if (!confirm("Delete this post?")) return; try { await api("/api/delete-post", { section: s, post_id: pid, author_id: me.id }); render(); } catch (e) { toast(e.message); } }
+async function delComment(s, pid, cid) { if (!confirm("Delete this comment?")) return; try { await api("/api/delete-comment", { section: s, post_id: pid, comment_id: cid, author_id: me.id }); render(); } catch (e) { toast(e.message); } }
+
+/* ---------- secret santa ---------- */
+function renderSanta() {
+  const names = state.santa.names;
+  const entries = Object.entries(names);
+  const claimed = entries.filter(([,e]) => e.claimed_by).length;
+  const myName = me ? (entries.find(([,e]) => e.claimed_by === me.id) || [])[0] : null;
+  let top = "";
+  if (state.santa.drawn && santaMine?.target) {
+    top = `<div class="card reveal">
+      <div>🤫 You're Secret Santa for…</div>
+      <div class="target ${revealShown?"":"hidden"}" id="revealName">${esc(santaMine.target)}</div>
+      ${revealShown ? `<div class="wish ${santaMine.wish?"":"none"}">${santaMine.wish ? esc(santaMine.wish) : "They haven't written a wish yet, check back later!"}</div>`
+        : `<button class="btn" style="background:#fff;color:var(--green-dark)" onclick="revealShown=true;render()">Tap to reveal</button>`}
+      ${revealShown ? `<button class="link" style="color:#fff;margin-top:8px" onclick="revealShown=false;render()">Hide</button>` : ""}
+    </div>`;
+  } else if (state.santa.drawn) {
+    top = `<div class="card"><strong>🎁 Names have been drawn!</strong><p class="sub" style="margin:4px 0 0">${me ? "Claim your name below to see who you got." : "Make a profile and claim your name to see who you got."}</p></div>`;
+  } else {
+    top = `<div class="card">
+      <div class="row"><strong>${claimed}/${entries.length} have joined</strong></div>
+      <div class="progress"><div style="width:${claimed/entries.length*100}%"></div></div>
+      <p class="sub" style="margin:6px 0 10px">When everyone's in, anyone can press the button to draw names. Each person only sees who <em>they</em> got.</p>
+      <button class="btn red" ${claimed === entries.length ? "" : "disabled"} onclick="draw()">🎲 Draw names</button>
+      ${claimed < entries.length ? `<span class="when" style="margin-left:8px">waiting on ${entries.filter(([,e])=>!e.claimed_by).map(([n])=>esc(n)).join(", ")}</span>` : ""}
+    </div>`;
+  }
+  return `
+    <h2>Secret Santa 🎁</h2>
+    <p class="sub">Claim your name, then tell your Secret Santa what you'd like.</p>
+    ${top}
+    <div class="santa-grid">${entries.map(([n, e]) => {
+      const mine = me && e.claimed_by === me.id;
+      const owner = e.claimed_by ? person(e.claimed_by) : null;
+      const key = n.replace(/[^a-z0-9]/gi, "_");
+      return `<div class="card santa-card ${mine?"mine":""}">
+        <div class="santa-name">
+          <div class="avatar">${owner ? esc(owner.emoji) : "❔"}</div>
+          <div style="flex:1;min-width:0"><div class="nm">${esc(n)}</div>
+            <div class="status">${owner ? (mine ? "That's you!" : `claimed by ${esc(owner.name)}`) : "not claimed yet"}</div></div>
+          ${!e.claimed_by && !myName ? `<button class="btn small red" onclick="claim(${esc(JSON.stringify(n))})">This is me</button>` : ""}
+          ${mine && !state.santa.drawn ? `<button class="link" onclick="unclaim(${esc(JSON.stringify(n))})">Not me</button>` : ""}
+        </div>
+        ${mine ? `
+          <label for="wish-${key}">What would you like? 🎁</label>
+          <textarea id="wish-${key}" maxlength="600" placeholder="Sizes, favorite colors, things you're into, a price range…">${esc(e.wish)}</textarea>
+          <div class="row end" style="margin-top:8px"><button class="btn" onclick="saveWish(${esc(JSON.stringify(n))}, 'wish-${key}')">Save wish</button></div>`
+        : e.claimed_by ? `<div class="wish ${e.wish?"":"none"}">${e.wish ? esc(e.wish) : "No wish written yet"}</div>` : ""}
+      </div>`; }).join("")}
+    </div>`;
+}
+async function claim(n) {
+  if (!requireMe()) return;
+  if (!confirm(`Claim "${n}" as you?`)) return;
+  try { await api("/api/santa/claim", { name: n, profile_id: me.id }); await loadSantaMine(); render(); toast("Claimed! Now write your wish 🎁"); } catch (e) { toast(e.message); }
+}
+async function unclaim(n) { if (!confirm(`Unclaim "${n}"?`)) return; try { await api("/api/santa/unclaim", { name: n, profile_id: me.id }); await loadSantaMine(); render(); } catch (e) { toast(e.message); } }
+async function saveWish(n, id) {
+  const wish = document.getElementById(id).value;
+  try { await api("/api/santa/wish", { name: n, profile_id: me.id, wish }); render(); toast("Wish saved ✨"); } catch (e) { toast(e.message); }
+}
+async function draw() {
+  if (!requireMe()) return;
+  if (!confirm("Draw names now? This can only be done once!")) return;
+  try { await api("/api/santa/draw", { profile_id: me.id }); await loadSantaMine(); revealShown = false; render(); toast("Names drawn! 🎲"); } catch (e) { toast(e.message); }
+}
+
+/* ---------- boot ---------- */
+(function snow() {
+  const s = $("#snow");
+  for (let i = 0; i < 18; i++) {
+    const f = document.createElement("i"); f.textContent = "❄";
+    f.style.left = Math.random()*100 + "vw"; f.style.fontSize = (8 + Math.random()*12) + "px";
+    f.style.animationDuration = (9 + Math.random()*12) + "s"; f.style.animationDelay = (-Math.random()*20) + "s";
+    s.appendChild(f);
+  }
+})();
+(async function boot() {
+  await refresh();
+  setTab(["home","food","activities","santa"].includes(tab) ? tab : "home");
+  if (!me) openProfile();
+  // pick up other people's posts, but don't redraw while someone is typing
+  setInterval(() => {
+    const a = document.activeElement;
+    if ($("#modalBg").classList.contains("show")) return;
+    if (a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT") && a.value) return;
+    refresh();
+  }, 15000);
+})();
+</script>
+</body>
+</html>
