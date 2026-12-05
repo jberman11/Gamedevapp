@@ -297,7 +297,7 @@ function renderHome() {
           <span class="when"> · ${p.section === "food" ? "🍪 Food" : "⛸️ Activities"} · ${ago(p.created)}</span></div></div>
         <div class="post-text" style="margin:0">${esc(p.text.length > 140 ? p.text.slice(0,140) + "…" : p.text)}</div>
         ${p.comments.length ? `<div class="when" style="margin-top:4px">💬 ${p.comments.length}</div>` : ""}
-      </div>`).join("") : `<div class="empty"><span class="big">❄️</span>On the night before christmas, all through the house, nothing was sturring; not even a mouse</div>`}
+      </div>`).join("") : `<div class="empty"><span class="big">❄️</span>On the night before christmas, all through the house, nothing was stirring; not even a mouse</div>`}
   `;
 }
 
