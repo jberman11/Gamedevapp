@@ -422,7 +422,7 @@ function renderSanta() {
           <label for="wish-${key}">What would you like? 🎁</label>
           <textarea id="wish-${key}" maxlength="600" placeholder="Try to keep it under 50">${esc(e.wish)}</textarea>
           <div class="row end" style="margin-top:8px"><button class="btn" onclick="saveWish(${esc(JSON.stringify(n))}, 'wish-${key}')">Save wish</button></div>`
-        : e.claimed_by ? `<div class="wish ${e.wish?"":"none"}">${e.wish ? esc(e.wish) : "No wish written yet"}</div>` : ""}
+        : (e.claimed_by && revealShown && santaMine?.target === n) ? `<div class="wish ${e.wish?"":"none"}">${e.wish ? esc(e.wish) : "No wish written yet"}</div>` : ""}
       </div>`; }).join("")}
     </div>`;
 }
