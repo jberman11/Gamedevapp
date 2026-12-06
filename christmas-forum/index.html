@@ -57,6 +57,8 @@
   .tag { font-size: .75rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
   .tag.want { background: #fde8ea; color: var(--red-dark); }
   .tag.make { background: #e2f2e9; color: var(--green-dark); }
+  .post-text a, .bubble a, .wish a { color: var(--red); text-decoration: underline; word-break: break-all; }
+  .reveal .wish a { color: var(--gold); }
   .post-text { white-space: pre-wrap; word-wrap: break-word; margin: 4px 0 8px; font-size: 1.02rem; }
   .actions { display: flex; gap: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
   .link { background: none; border: 0; color: var(--muted); padding: 6px 8px; border-radius: 8px; font-size: .9rem; }
@@ -175,6 +177,22 @@ let santaMine = null;
 let revealShown = false;
 
 const $ = (s) => document.querySelector(s);
+// Turn web addresses in text into tappable links (everything else stays escaped)
+const LINK_RE = /(^|[\s(])((?:https?:\/\/|www\.)[^\s<>"]+|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|edu|gov|io|co|us|ca|uk|me|ly|gl|shop|store|app|tv)(?:\/[^\s<>"]*)?)/gi;
+function linkify(text) {
+  const str = String(text ?? "");
+  let out = "", last = 0;
+  for (const m of str.matchAll(LINK_RE)) {
+    let url = m[2];
+    const trail = url.match(/[.,!?;:)'\]]+$/);
+    if (trail) url = url.slice(0, -trail[0].length);
+    const start = m.index + m[1].length;
+    const href = /^https?:\/\//i.test(url) ? url : "https://" + url;
+    out += esc(str.slice(last, start)) + `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>`;
+    last = start + url.length;
+  }
+  return out + esc(str.slice(last));
+}
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2400); }
 function ago(ts) {
@@ -335,7 +353,7 @@ function renderPost(s, p) {
         <div style="flex:1;min-width:0"><div class="who">${esc(a.name)}</div><div class="when">${ago(p.created)}</div></div>
         <span class="tag ${p.kind}">${label}</span>
       </div>
-      <div class="post-text">${esc(p.text)}</div>
+      <div class="post-text">${linkify(p.text)}</div>
       <div class="actions">
         <button class="link ${liked?"on":""}" onclick="like('${s}','${p.id}')">${s==="food"?"😋":"🙋"} ${s==="food" ? "Yum" : "I'm in"}${likes.length ? " · " + likes.length : ""}</button>
         <button class="link" onclick="toggleComments('${p.id}')">💬 ${p.comments.length || "Comment"}</button>
@@ -348,7 +366,7 @@ function renderPost(s, p) {
           <div class="comment"><div class="avatar sm">${esc(ca.emoji)}</div>
             <div class="bubble"><span class="who">${esc(ca.name)}</span> <span class="when">${ago(c.created)}</span>
               ${me && me.id === c.author_id ? `<button class="link" style="float:right;padding:0 4px" onclick="delComment('${s}','${p.id}','${c.id}')">✕</button>` : ""}
-              <p>${esc(c.text)}</p></div></div>`; }).join("")}
+              <p>${linkify(c.text)}</p></div></div>`; }).join("")}
         </div>
         <form class="comment-form" onsubmit="event.preventDefault();comment('${s}','${p.id}')">
           <input type="text" id="c-${p.id}" maxlength="500" placeholder="Add a comment…" autocomplete="off">
@@ -387,7 +405,7 @@ function renderSanta() {
     top = `<div class="card reveal">
       <div>🤫 You're Secret Santa for…</div>
       <div class="target ${revealShown?"":"hidden"}" id="revealName">${esc(santaMine.target)}</div>
-      ${revealShown ? `<div class="wish ${santaMine.wish?"":"none"}">${santaMine.wish ? esc(santaMine.wish) : "They haven't written a wish yet, check back later!"}</div>`
+      ${revealShown ? `<div class="wish ${santaMine.wish?"":"none"}">${santaMine.wish ? linkify(santaMine.wish) : "They haven't written a wish yet, check back later!"}</div>`
         : `<button class="btn" style="background:#fff;color:var(--green-dark)" onclick="revealShown=true;render()">Tap to reveal</button>`}
       ${revealShown ? `<button class="link" style="color:#fff;margin-top:8px" onclick="revealShown=false;render()">Hide</button>` : ""}
     </div>`;
@@ -422,7 +440,7 @@ function renderSanta() {
           <label for="wish-${key}">What would you like? 🎁</label>
           <textarea id="wish-${key}" maxlength="600" placeholder="Try to keep it under 50">${esc(e.wish)}</textarea>
           <div class="row end" style="margin-top:8px"><button class="btn" onclick="saveWish(${esc(JSON.stringify(n))}, 'wish-${key}')">Save wish</button></div>`
-        : (e.claimed_by && revealShown && santaMine?.target === n) ? `<div class="wish ${e.wish?"":"none"}">${e.wish ? esc(e.wish) : "No wish written yet"}</div>` : ""}
+        : (e.claimed_by && revealShown && santaMine?.target === n) ? `<div class="wish ${e.wish?"":"none"}">${e.wish ? linkify(e.wish) : "No wish written yet"}</div>` : ""}
       </div>`; }).join("")}
     </div>`;
 }
